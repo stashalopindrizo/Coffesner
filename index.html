@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coffeesner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <main class="app">
+    <aside class="sidebar">
+      <h1>Coffeesner</h1>
+      <p class="subtitle">Napuni Morning Teti šolju kafe pre nego što istekne vreme.</p>
+
+      <div class="teta-panel">
+        <img id="tetaPortrait" src="assets/images/tetaMorning.png" alt="Morning Teta" />
+      </div>
+
+      <p id="livesText">🤎🤎🤎</p>
+
+      <div class="hud">
+        <p id="fillText">Fill: 0/100</p>
+        <div class="bar">
+          <div id="fillBar"></div>
+        </div>
+
+        <button id="muteBtn">🔊</button>
+
+        <p id="timeText">Time: 30</p>
+        <p id="statusText"></p>
+        <p id="levelText">Level: 1</p>
+        <p id="pauseHint">Press P to pause / resume</p>
+      </div>
+    </aside>
+
+    <section class="game-area">
+      <div id="gameContainer">
+        <canvas id="gameCanvas" width="900" height="600"></canvas>
+
+        <div id="mobileOverlayHud">
+          <div class="overlay-top-left">
+            <p id="overlayLivesText">🤎🤎🤎</p>
+            <p id="overlayFillText">Fill: 0/100</p>
+            <div class="bar overlay-bar">
+              <div id="overlayFillBar"></div>
+            </div>
+          </div>
+
+          <div class="overlay-top-center">
+            <h2>Coffeesner</h2>
+            <p>Fill the cup ☕</p>
+          </div>
+
+          <div class="overlay-top-right">
+            <p id="overlayLevelText">Level: 1</p>
+            <p id="overlayTimeText">Time: 30</p>
+          </div>
+
+          <div class="overlay-bottom-center">
+            <button id="overlayMuteBtn">🔊</button>
+            <button id="overlayPauseBtn">⏸</button>
+            <button id="overlayRestartBtn">↺</button>
+            <button id="overlayInfoBtn">ℹ️</button>
+          </div>
+        </div>
+
+        <div id="mobileLegendOverlay">
+          <div class="mobile-legend-box">
+            <button id="closeLegendBtn">✕</button>
+            <p>☕ Coffee +10</p>
+            <p>🏋️ Gym -10</p>
+            <p>🥤 Protein +5 ⏳ → -10</p>
+            <p>🧃 Vitamin +3 ⏳ → -5</p>
+            <p>🍳 Breakfast = slow</p>
+            <p>Final sip must be coffee ☕</p>
+          </div>
+        </div>
+
+        <div id="startScreen">
+          <button id="startBtn">START</button>
+        </div>
+      </div>
+
+      <div class="legend">
+        <p>☕ Coffee +10</p>
+        <p>🏋️ Gym -10</p>
+        <p>🥤 Protein +5 ⏳ → -10</p>
+        <p>🧃 Vitamin +3 ⏳ → -5</p>
+        <p>🍳 Breakfast = slow</p>
+        <p>Final sip must be coffee ☕</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
