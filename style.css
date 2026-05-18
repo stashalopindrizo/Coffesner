@@ -93,7 +93,7 @@ h1 {
   padding: 20px;
   overflow: hidden;
 
-  background: url("assets/images/space.jpg") no-repeat center center;
+  background: url("assets/images/backgrounds/bg_1.jpg") no-repeat center center;
   background-size: cover;
 }
 
@@ -144,7 +144,7 @@ canvas {
 }
 
 #muteBtn {
-  box-shadow: #000 rgba(124,77,255 0.7);
+  box-shadow: 0 0 8px rgba(124,77,255 0.7);
   transition: 0.2s;
 }
 
@@ -186,6 +186,59 @@ canvas {
   color: white;
 
   z-index: 10;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#levelTransitionScreen {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 12;
+
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#walkingTeta {
+  position: absolute;
+  left: -140px;
+  bottom: 70px;
+
+  width: 120px;
+  height: 160px;
+
+  background-image: url("assets/images/morning_teta/walk_01.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+
+  image-rendering: pixelated;
+}
+
+.level-flash {
+  animation: levelFlash 0.5s ease;
+}
+
+@keyframes levelFlash {
+  0% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(1.35);
+  }
+
+  100% {
+    filter: brightness(1);
+  }
 }
 
 #startBtn {
@@ -276,7 +329,7 @@ canvas {
     align-items: center;
     overflow: hidden;
 
-    background: url("assets/images/space.jpg") no-repeat center center;
+    background: url("assets/images/backgrounds/bg_1.jpg") no-repeat center center;
     background-size: cover;
   }
 
@@ -461,6 +514,8 @@ canvas {
   }
 }
 
+
+
 @media (max-width: 1024px) and (orientation: landscape) {
   .overlay-bottom-center {
     left: auto;
@@ -475,5 +530,25 @@ canvas {
   .overlay-bottom-center button {
     min-width: 42px;
     min-height: 42px;
+  }
+}
+
+@media (min-width: 1025px) {
+  #walkingTeta {
+    width: 150px;
+    height: 200px;
+    bottom: 90px;
+  }
+}
+
+@media (max-width: 1024px) {
+  #levelTransitionScreen {
+    z-index: 12;
+  }
+
+  #walkingTeta {
+    width: 110px;
+    height: 150px;
+    bottom: 80px;
   }
 }

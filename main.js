@@ -17,6 +17,8 @@ const levelTextEl       = document.getElementById("levelText");
 const livesTextEl       = document.getElementById("livesText");
 const startScreen       = document.getElementById("startScreen");
 const startBtn          = document.getElementById("startBtn");
+const levelTransitionScreen = document.getElementById("levelTransitionScreen");
+const walkingTeta = document.getElementById("walkingTeta");
 const muteBtn           = document.getElementById("muteBtn");
 const mobileLegendOverlay = document.getElementById("mobileLegendOverlay");
 const closeLegendBtn    = document.getElementById("closeLegendBtn");
@@ -30,6 +32,44 @@ const overlayMuteBtn     = document.getElementById("overlayMuteBtn");
 const overlayPauseBtn    = document.getElementById("overlayPauseBtn");
 const overlayRestartBtn  = document.getElementById("overlayRestartBtn");
 const overlayInfoBtn     = document.getElementById("overlayInfoBtn");
+
+const gameArea = document.querySelector(".game-area");
+
+const backgroundImages = [
+  "assets/images/backgrounds/bg_1.jpg",
+  "assets/images/backgrounds/bg_2.jpg",
+  "assets/images/backgrounds/bg_3.jpg",
+  "assets/images/backgrounds/bg_4.jpg",
+  "assets/images/backgrounds/bg_5.jpg",
+  "assets/images/backgrounds/bg_6.jpg",
+  "assets/images/backgrounds/bg_7.jpg",
+  "assets/images/backgrounds/bg_8.jpg",
+  "assets/images/backgrounds/bg_9.jpg",
+  "assets/images/backgrounds/bg_10.jpg",
+  "assets/images/backgrounds/bg_11.jpg",
+];
+
+
+function shuffleArray(array) {
+  return array
+    .map(value => ({ value, sort: Math.random() }))
+    .sort((a, b) => a.sort - b.sort)
+    .map(item => item.value);
+}
+
+function getNextBackground() {
+  if (bgPool.length === 0) {
+    bgPool = shuffleArray(backgroundImages);
+  }
+
+  return bgPool.pop();
+}
+
+function changeBackground() {
+  const nextBg = getNextBackground();
+
+  gameArea.style.backgroundImage = `url("${nextBg}")`;
+}
 
 // =========================
 // ASSETS - IMAGES
@@ -46,6 +86,17 @@ const playerImg   = loadImage("assets/images/player.png");
 const breakfastImg = loadImage("assets/images/breakfast.png");
 const proteinImg  = loadImage("assets/images/protein.png");
 const vitaminImg  = loadImage("assets/images/vitamin.png");
+
+const tetaWalkFrames = [
+  "assets/images/morning_teta/walk_01.png",
+  "assets/images/morning_teta/walk_02.png",
+  "assets/images/morning_teta/walk_01.png",
+  "assets/images/morning_teta/walk_02.png",
+  "assets/images/morning_teta/pause_01.png",
+  "assets/images/morning_teta/pause_02.png",
+  "assets/images/morning_teta/pause_03.png",
+  "assets/images/morning_teta/pause_04.png"
+];
 
 // =========================
 // ASSETS - SOUNDS
@@ -99,6 +150,7 @@ let bounceTimer    = 0;
 let levelUpPending = false;
 let levelMessage   = "";
 let levelMessageTimer = 0;
+let levelTransitionActive = false;
 let pauseStart     = 0;
 
 const shakeIntensity = 4;
@@ -106,6 +158,7 @@ const shakeIntensity = 4;
 let items          = [];
 let delayedEffects = [];
 let floatingTexts  = [];
+let bgPool = [];
 
 // =========================
 // PLAYER & TETA
@@ -201,27 +254,133 @@ function restartLevel() {
   }
 }
 
+function playLevelTransition(callback) {
+  if (!levelTransitionScreen || !walkingTeta) {
+    callback();
+    return;
+  }
+
+  levelTransitionActive = true;
+  levelTransitionScreen.classList.remove("hidden");
+
+  let x = levelTransitionScreen.offsetWidth + 160;
+  let frameIndex = 0;
+  let phase = "walkIn";
+  let pauseCounter = 0;
+  let levelUpSoundPlayed = false;
+
+  function animateTeta() {
+    if (!levelTransitionActive) return;
+
+    const containerWidth = levelTransitionScreen.offsetWidth;
+    const middleX = containerWidth / 2 - 60;
+    const exitX = -180;
+
+    if (phase === "walkIn") {
+      x -= 4;
+
+      if (frameIndex % 12 < 6) {
+        walkingTeta.style.backgroundImage = `url("${tetaWalkFrames[0]}")`;
+      } else {
+        walkingTeta.style.backgroundImage = `url("${tetaWalkFrames[1]}")`;
+      }
+
+      if (x <= middleX) {
+        phase = "coffee";
+        frameIndex = 4;
+        pauseCounter = 0;
+      }
+    }
+
+    else if (phase === "coffee") {
+     const coffeeFrame = 4 + Math.floor(pauseCounter / 18);
+
+     if (coffeeFrame < tetaWalkFrames.length) {
+      walkingTeta.style.backgroundImage = `url("${tetaWalkFrames[coffeeFrame]}")`;
+
+      if (coffeeFrame === 6 && !levelUpSoundPlayed) {
+        playSound(sounds.levelUp);
+
+        levelTransitionScreen.classList.add("level-flash");
+         setTimeout(() => {
+
+        levelTransitionScreen.classList.remove("level-flash");
+         }, 500)
+        levelUpSoundPlayed = true;
+      }
+     }
+
+     pauseCounter++;
+
+     if (pauseCounter > 90) {
+      phase = "walkOut";
+      frameIndex = 0;
+     }
+    }
+
+    else if (phase === "walkOut") {
+      x -= 4;
+
+      if (frameIndex % 12 < 6) {
+        walkingTeta.style.backgroundImage = `url("${tetaWalkFrames[0]}")`;
+      } else {
+        walkingTeta.style.backgroundImage = `url("${tetaWalkFrames[1]}")`;
+      }
+
+      if (x < exitX) {
+        levelTransitionActive = false;
+        levelTransitionScreen.classList.add("hidden");
+        callback();
+        return;
+      }
+    }
+
+    walkingTeta.style.left = `${x}px`;
+    frameIndex++;
+
+    requestAnimationFrame(animateTeta);
+  }
+
+  animateTeta();
+}
+
 function nextLevel() {
-  level++;
-  fill     = 0;
-  timeLeft = 30;
-  items    = [];
+  levelTransitionActive = true;
+
+  items = [];
   delayedEffects = [];
-  floatingTexts  = [];
+  floatingTexts = [];
   slowActive = false;
   player.speed = 6;
-
-  levelMessage      = `LEVEL ${level}`;
-  levelMessageTimer = 90;
-
-  playSound(sounds.levelUp);
 
   if (slowTimeout) {
     clearTimeout(slowTimeout);
     slowTimeout = null;
   }
+  
+  if (level % 3 === 0) {
+  changeBackground();
+}
 
-  updateTetaPortrait();
+  playLevelTransition(() => {
+    level++;
+
+    fill = 0;
+    timeLeft = 30;
+    items = [];
+    delayedEffects = [];
+    floatingTexts = [];
+    slowActive = false;
+    player.speed = 6;
+
+    levelMessage = `LEVEL ${level}`;
+    levelMessageTimer = 90;
+
+    updateTetaPortrait();
+    updateHUD();
+
+    levelTransitionActive = false;
+  });
 }
 
 function loseLife() {
@@ -351,7 +510,7 @@ function getSpawnTypeByLevel() {
 }
 
 function spawnItem() {
-  if (!gameStarted || paused || gameOver || win || levelMessageTimer > 0) return;
+  if (!gameStarted || paused || gameOver || win || levelMessageTimer > 0 || levelTransitionActive) return;
 
   let col, x, blocked = true, attempts = 0;
 
@@ -613,6 +772,12 @@ function gameLoop() {
     return;
   }
 
+  if (levelTransitionActive) {
+    updateHUD();
+    requestAnimationFrame(gameLoop);
+    return;
+  }
+
   updateHUD();
   updateStatusBar();
   processDelayedEffects();
@@ -703,7 +868,7 @@ startBtn.addEventListener("click", () => {
 setInterval(spawnItem, 800);
 
 setInterval(() => {
-  if (gameStarted && !paused && !gameOver && !win) {
+  if (gameStarted && !paused && !gameOver && !win && !levelTransitionActive) {
     timeLeft--;
     if (timeLeft <= 0) {
       loseLife();
