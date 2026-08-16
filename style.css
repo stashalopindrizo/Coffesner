@@ -144,7 +144,7 @@ canvas {
 }
 
 #muteBtn {
-  box-shadow: 0 0 8px rgba(124,77,255 0.7);
+  box-shadow: 0 0 8px rgba(124,77,255, 0.7);
   transition: 0.2s;
 }
 
